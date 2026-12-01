@@ -21,6 +21,34 @@ Release note writing rules:
 7. The English and Chinese versions should match in content and ordering, not be two different summaries.
 -->
 
+# v1.8.2.4 - Native HTTPS for Self-Hosted Deployments
+
+### Added
+
+1. **Native TLS termination.** Self-hosted deployments can now serve HTTPS directly with a domain certificate, for example `https://abc.com:3000`, without a reverse proxy. Set `TLS_CERT_PATH` and `TLS_KEY_PATH` (and `TLS_KEY_PASSPHRASE` for encrypted keys); PEM full chains are supported. WebSocket notifications automatically use `wss`, HTTPS responses carry HSTS, and the minimum protocol is TLS 1.2. Commit: [8368f1c](https://github.com/lj5645/FlexVault/commit/8368f1c).
+
+### Improved
+
+1. **Certificate startup checks.** The server logs the scheme and certificate path at startup, refuses to start when only one of the certificate/key paths is set, and warns when the private key is readable by group or others on Linux. The Docker and Compose health checks try HTTPS first and fall back to HTTP. Commit: [8368f1c](https://github.com/lj5645/FlexVault/commit/8368f1c).
+
+### Fixed
+
+1. **TLS configuration coverage.** Added tests for the paired-path requirement and environment loading; the self-hosted suite now runs 31 tests. Commit: [8368f1c](https://github.com/lj5645/FlexVault/commit/8368f1c).
+
+---
+
+### 新增
+
+1. **原生 TLS。** 自托管部署现在可以直接使用域名证书提供 HTTPS，例如 `https://abc.com:3000`，无需反向代理。设置 `TLS_CERT_PATH` 和 `TLS_KEY_PATH`（加密私钥再加 `TLS_KEY_PASSPHRASE`），支持 PEM 完整证书链。WebSocket 通知自动使用 `wss`，HTTPS 响应带 HSTS，最低协议为 TLS 1.2。提交：[8368f1c](https://github.com/lj5645/FlexVault/commit/8368f1c)。
+
+### 改进
+
+1. **证书启动检查。** 启动日志会显示协议和证书路径；证书与私钥未成对配置时拒绝启动；Linux 上私钥可被同组或其他用户读取时会告警。Docker 和 Compose 健康检查会先尝试 HTTPS，再回退 HTTP。提交：[8368f1c](https://github.com/lj5645/FlexVault/commit/8368f1c)。
+
+### 修复
+
+1. **TLS 配置测试。** 新增证书/私钥必须成对配置及环境变量加载的测试；自托管测试组现在共 31 例。提交：[8368f1c](https://github.com/lj5645/FlexVault/commit/8368f1c)。
+
 # v1.8.2.3 - Self-Hosted Remote Backups and a Slimmer Image
 
 ### Added
