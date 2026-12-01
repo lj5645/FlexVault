@@ -4,6 +4,12 @@
 
 本仓库在 [NodeWarden](https://github.com/shuaiplus/nodewarden) 基础上新增了 Node.js 自托管部署能力，并保持与 Cloudflare Workers 部署模式完全兼容。
 
+### 发布（2026-12-01, 镜像 `1.8.5`）
+
+- GitHub Actions 运行 [46672517405](https://github.com/lj5645/FlexVault/actions/runs/46672517405) 全部通过：`build (amd64)`、`build (arm64)`、`merge`、`verify-image`
+- 推送阿里云 ACR：`flexvault:latest`、`flexvault:1.8.5`，多架构 manifest digest `sha256:cf8ad0b0fc7fcd04032ab6ad1f8fde960bfc6ddcb881b66c02fc95938b95df62`（amd64 `5fb8b75`、arm64 `8749b00`）
+- 拉取命令：`docker pull registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:1.8.5`
+
 ### 同步上游（2026-12-01, 合并 `954bd05`）
 
 - 合并上游 5 个提交（对应 NodeWarden v1.8.2「Nested Folders and Bitwarden 2026.11 Compatibility Fixes」）：
