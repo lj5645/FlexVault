@@ -29,6 +29,8 @@ Release note writing rules:
 
 1. **TLS is validated before the socket opens.** The certificate pair is checked with `tls.createSecureContext` before `https.createServer`, so a broken pair can never leave a listening server that fails on the first connection. Native HTTPS stays opt-in: both `TLS_CERT_PATH` and `TLS_KEY_PATH` must be set; leaving both empty or unset keeps the server on HTTP. Commit: [4a8291b](https://github.com/lj5645/FlexVault/commit/4a8291b).
 
+1. **Published images.** Run [46705028983](https://github.com/lj5645/FlexVault/actions/runs/46705028983) published `1.8.2.6` and `latest` to Aliyun ACR and GHCR with the same digest `sha256:766d31d5edff251bd42c563e3d6827e0074fbc34c1a30698e1b2c4f1d5848cb1`. The compressed image is 99.3 MB for amd64 and 97.3 MB for arm64, unchanged from `1.8.2.5` when measured the same way; only the TLS validation module was added. Commit: [6b92b64](https://github.com/lj5645/FlexVault/commit/6b92b64).
+
 ### Fixed
 
 1. **Partial TLS configuration is still rejected loudly.** Setting only one of the two paths stops startup with a bilingual message that asks for both variables, instead of guessing whether HTTPS was intended. Commit: [4a8291b](https://github.com/lj5645/FlexVault/commit/4a8291b).
@@ -40,6 +42,8 @@ Release note writing rules:
 1. **TLS 配置失败会说明原因和修复方法。** PEM 非法、证书与私钥不匹配、`TLS_KEY_PASSPHRASE` 缺失或错误时，服务会在启动阶段检测出来，并打印中英双语提示：涉及的变量、文件路径、可能原因、具体处理方式，最后附上 OpenSSL 原始错误。这些提示不再输出 Node 堆栈，问题不会被内部信息淹没。提交：[4a8291b](https://github.com/lj5645/FlexVault/commit/4a8291b)。
 
 1. **在监听端口之前完成 TLS 校验。** 证书与私钥会先通过 `tls.createSecureContext` 校验，再调用 `https.createServer`，因此损坏的证书对不会留下一个看似启动成功、首个连接才失败的进程。原生 HTTPS 仍是手动开启的功能：必须同时设置 `TLS_CERT_PATH` 与 `TLS_KEY_PATH`；两个变量都为空或未设置时继续使用 HTTP。提交：[4a8291b](https://github.com/lj5645/FlexVault/commit/4a8291b)。
+
+1. **镜像发布。** 运行 [46705028983](https://github.com/lj5645/FlexVault/actions/runs/46705028983) 向阿里云 ACR 和 GHCR 发布了 `1.8.2.6` 与 `latest`，digest 均为 `sha256:766d31d5edff251bd42c563e3d6827e0074fbc34c1a30698e1b2c4f1d5848cb1`。压缩后镜像 amd64 为 99.3 MB、arm64 为 97.3 MB，与 `1.8.2.5` 按同一口径测量持平；本次只新增了 TLS 校验模块。提交：[6b92b64](https://github.com/lj5645/FlexVault/commit/6b92b64)。
 
 ### 修复
 
