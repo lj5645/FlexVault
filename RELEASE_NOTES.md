@@ -37,6 +37,8 @@ Release note writing rules:
 
 1. **Hardened container defaults.** The bundled Compose file now sets `no-new-privileges:true` and drops all Linux capabilities. Commit: [364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260).
 
+1. **Images published to both registries.** The Docker workflow now publishes the same multi-architecture image to Aliyun ACR and GHCR in a single run (`target: both`, the new default). GHCR was also backfilled with `1.8.2.2` and `latest`. Commit: [0cd9e3c](https://github.com/lj5645/FlexVault/commit/0cd9e3c).
+
 ### Fixed
 
 1. **Regression coverage for the new safeguards.** The self-hosted test suite now covers HTTPS-only HSTS and placeholder-secret rejection, for a total of 27 tests. Commit: [364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260).
@@ -56,6 +58,8 @@ Release note writing rules:
 1. **自托管缓存增加上限。** Node.js Cache API shim 现在最多保存 256 条并清理过期项，修复每个密码库修订都缓存一份 `/api/sync` 快照导致的内存增长。提交：[364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260)。
 
 1. **容器默认权限收敛。** 自带的 Compose 文件现在设置 `no-new-privileges:true` 并丢弃全部 Linux capabilities。提交：[364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260)。
+
+1. **镜像同时发布到两个仓库。** Docker 工作流现在一次运行即可把同一份多架构镜像发布到阿里云 ACR 和 GHCR（`target: both`，新的默认值）。GHCR 也已补齐 `1.8.2.2` 和 `latest`。提交：[0cd9e3c](https://github.com/lj5645/FlexVault/commit/0cd9e3c)。
 
 ### 修复
 
