@@ -168,9 +168,26 @@ function isBlockedIpv6Address(hostname: string): boolean {
   );
 }
 
+// SSRF endpoint policy. The default matches the Cloudflare deployment: refuse
+// loopback/private/link-local hosts and name patterns that resolve to them.
+// Self-hosted deployments legitimately back up to LAN storage (WebDAV/S3 on a
+// private address), so the self-hosted runtime may explicitly relax this via
+// setBackupEndpointPolicy (admin-only backup routes keep the risk acceptable).
+// Cloudflare Workers never call the setter and keep the strict behavior.
+let backupEndpointPolicyAllowPrivateHosts = false;
+
+export function setBackupEndpointPolicy(policy: { allowPrivateHosts?: boolean }): void {
+  backupEndpointPolicyAllowPrivateHosts = policy.allowPrivateHosts === true;
+}
+
+export function getBackupEndpointPolicy(): { allowPrivateHosts: boolean } {
+  return { allowPrivateHosts: backupEndpointPolicyAllowPrivateHosts };
+}
+
 function assertBackupEndpointHostAllowed(hostname: string, label: string): void {
   const normalized = normalizeHostnameForPolicy(hostname);
   if (!normalized) throw new Error(`${label} host is required`);
+  if (backupEndpointPolicyAllowPrivateHosts) return;
   if (
     normalized === 'localhost' ||
     normalized === 'localhost.localdomain' ||

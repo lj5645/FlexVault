@@ -7,7 +7,8 @@ import {
   createNotificationsHub,
   createNotificationsHubNamespace,
 } from './websocket';
-import { BackupTransferRunnerStub } from './backup-transfer-stub';
+import { BackupTransferRunnerLocal } from './backup-transfer-runner';
+import { setBackupEndpointPolicy } from '../services/backup-config';
 import http from 'http';
 import path from 'path';
 import fs from 'fs';
@@ -17,7 +18,7 @@ export interface SelfHostedEnv {
   ATTACHMENTS: FileSystemR2Adapter;
   ATTACHMENTS_KV?: any;
   NOTIFICATIONS_HUB: NotificationsHubNamespace;
-  BACKUP_TRANSFER_RUNNER: BackupTransferRunnerStub;
+  BACKUP_TRANSFER_RUNNER: BackupTransferRunnerLocal;
   JWT_SECRET: string;
   WEBAUTHN_RP_ID?: string;
   WEBAUTHN_RP_NAME?: string;
@@ -61,6 +62,18 @@ function ensureDir(dir: string): void {
 }
 
 export function createEnv(config: AppConfig): SelfHostedEnv {
+  // Backup endpoint opt-in (default OFF, keeping upstream behavior):
+  // BACKUP_ALLOW_PRIVATE_HOSTS=1 allows LAN/loopback WebDAV/S3 targets.
+  // Backup routes are admin-only, so the SSRF relaxation is acceptable.
+  // For self-signed backup certificates use Node's NODE_EXTRA_CA_CERTS;
+  // this runtime intentionally adds no TLS-verification switch.
+  if (parseBooleanEnv(process.env.BACKUP_ALLOW_PRIVATE_HOSTS, false)) {
+    setBackupEndpointPolicy({ allowPrivateHosts: true });
+    console.warn(
+      '[selfhosted] BACKUP_ALLOW_PRIVATE_HOSTS=1: backup endpoints may target private/loopback hosts (admin-only feature).'
+    );
+  }
+
   ensureDir(path.dirname(config.databasePath));
   ensureDir(config.storagePath);
 
@@ -71,7 +84,9 @@ export function createEnv(config: AppConfig): SelfHostedEnv {
     DB: db,
     ATTACHMENTS: attachments,
     NOTIFICATIONS_HUB: null as any,
-    BACKUP_TRANSFER_RUNNER: new BackupTransferRunnerStub(),
+    // Assigned right after the object literal exists: the runner needs the
+    // finished env reference (DB, ATTACHMENTS, ...).
+    BACKUP_TRANSFER_RUNNER: null as unknown as BackupTransferRunnerLocal,
     JWT_SECRET: config.jwtSecret,
     // These are read directly from the environment in self-hosted mode; on
     // Cloudflare they come from bindings instead.
@@ -83,6 +98,8 @@ export function createEnv(config: AppConfig): SelfHostedEnv {
       process.env['globalSettings__yubico__validationUrls'],
     HIDE_WEB_VAULT: process.env.HIDE_WEB_VAULT,
   };
+
+  env.BACKUP_TRANSFER_RUNNER = new BackupTransferRunnerLocal(env);
 
   return env;
 }
