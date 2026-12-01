@@ -152,3 +152,44 @@ test('the documented placeholder JWT secret is rejected at startup', () => {
     else process.env.JWT_SECRET = previous;
   }
 });
+
+test('native TLS requires both certificate and key paths', () => {
+  const previous = {
+    jwt: process.env.JWT_SECRET,
+    cert: process.env.TLS_CERT_PATH,
+    key: process.env.TLS_KEY_PATH,
+    passphrase: process.env.TLS_KEY_PASSPHRASE,
+  };
+  try {
+    process.env.JWT_SECRET = 'b'.repeat(64);
+    delete process.env.TLS_KEY_PATH;
+    delete process.env.TLS_KEY_PASSPHRASE;
+    process.env.TLS_CERT_PATH = '/tmp/fullchain.pem';
+
+    assert.throws(() => loadConfigFromEnv(), /TLS_CERT_PATH and TLS_KEY_PATH/);
+
+    process.env.TLS_KEY_PATH = '/tmp/privkey.pem';
+    process.env.TLS_KEY_PASSPHRASE = 'secret';
+    const config = loadConfigFromEnv();
+    assert.equal(config.tlsCertPath, '/tmp/fullchain.pem');
+    assert.equal(config.tlsKeyPath, '/tmp/privkey.pem');
+    assert.equal(config.tlsKeyPassphrase, 'secret');
+
+    delete process.env.TLS_CERT_PATH;
+    delete process.env.TLS_KEY_PATH;
+    delete process.env.TLS_KEY_PASSPHRASE;
+    const plain = loadConfigFromEnv();
+    assert.equal(plain.tlsCertPath, undefined);
+    assert.equal(plain.tlsKeyPath, undefined);
+    assert.equal(plain.tlsKeyPassphrase, undefined);
+  } finally {
+    if (previous.jwt === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = previous.jwt;
+    if (previous.cert === undefined) delete process.env.TLS_CERT_PATH;
+    else process.env.TLS_CERT_PATH = previous.cert;
+    if (previous.key === undefined) delete process.env.TLS_KEY_PATH;
+    else process.env.TLS_KEY_PATH = previous.key;
+    if (previous.passphrase === undefined) delete process.env.TLS_KEY_PASSPHRASE;
+    else process.env.TLS_KEY_PASSPHRASE = previous.passphrase;
+  }
+});

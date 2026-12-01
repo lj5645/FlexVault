@@ -44,6 +44,12 @@ export interface AppConfig {
   allowLegacyWsQueryToken: boolean;
   /** Hard cap for a single request body / attachment upload. */
   maxUploadBytes: number;
+  /** PEM certificate (full chain) for native HTTPS. */
+  tlsCertPath?: string;
+  /** PEM private key for native HTTPS. */
+  tlsKeyPath?: string;
+  /** Passphrase for an encrypted TLS private key. */
+  tlsKeyPassphrase?: string;
 }
 
 export const DEFAULT_CONFIG = {
@@ -148,6 +154,12 @@ export function loadConfigFromEnv(): AppConfig {
     );
   }
 
+  const tlsCertPath = process.env.TLS_CERT_PATH?.trim() || undefined;
+  const tlsKeyPath = process.env.TLS_KEY_PATH?.trim() || undefined;
+  if (!!tlsCertPath !== !!tlsKeyPath) {
+    throw new Error('TLS_CERT_PATH and TLS_KEY_PATH must be set together to enable native HTTPS');
+  }
+
   return {
     jwtSecret,
     databasePath: process.env.DATABASE_PATH || DEFAULT_CONFIG.databasePath,
@@ -158,6 +170,9 @@ export function loadConfigFromEnv(): AppConfig {
     trustProxy: parseBooleanEnv(process.env.TRUST_PROXY, false),
     allowLegacyWsQueryToken: parseBooleanEnv(process.env.ALLOW_LEGACY_WS_QUERY_TOKEN, false),
     maxUploadBytes: parsePositiveIntEnv(process.env.MAX_UPLOAD_BYTES, DEFAULT_CONFIG.maxUploadBytes),
+    tlsCertPath,
+    tlsKeyPath,
+    tlsKeyPassphrase: process.env.TLS_KEY_PASSPHRASE || undefined,
   };
 }
 

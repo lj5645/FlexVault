@@ -3,6 +3,8 @@ config();
 
 import { webcrypto } from 'crypto';
 import http from 'http';
+import https from 'https';
+import fs from 'fs';
 import path from 'path';
 import { URL, fileURLToPath } from 'url';
 
@@ -144,27 +146,62 @@ export async function startServer(): Promise<void> {
     (env as any).ASSETS = createAssetsHandler(config.frontendPath);
   }
 
-  const server = http.createServer(async (req: http.IncomingMessage, res: http.ServerResponse) => {
-    try {
-      const { request, rejection } = nodeRequestToWebRequest(req, {
-        trustProxy: config.trustProxy,
-        maxUploadBytes: config.maxUploadBytes,
-      });
-
-      const webResponse = rejection
-        ? applyCors(request, rejection, env as any)
-        : await handleHttpRequest(request, env);
-      await webResponseToNodeResponse(addTransportSecurityHeader(request, webResponse), res);
-    } catch (error) {
-      console.error('Request error:', error);
-      if (!res.headersSent) {
-        res.writeHead(500, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Internal server error' }));
-      } else if (!res.destroyed) {
-        res.destroy();
+  const server = (() => {
+    let tlsOptions: https.ServerOptions | null = null;
+    if (config.tlsCertPath && config.tlsKeyPath) {
+      try {
+        tlsOptions = {
+          key: fs.readFileSync(config.tlsKeyPath),
+          cert: fs.readFileSync(config.tlsCertPath),
+          passphrase: config.tlsKeyPassphrase,
+          minVersion: 'TLSv1.2',
+        };
+      } catch (error) {
+        throw new Error(
+          `Failed to load TLS certificate or key: ${error instanceof Error ? error.message : String(error)}`
+        );
       }
+
+      try {
+        const mode = fs.statSync(config.tlsKeyPath).mode & 0o777;
+        if (process.platform !== 'win32' && (mode & 0o077) !== 0) {
+          console.warn(
+            `[self-hosted] TLS private key ${config.tlsKeyPath} is readable by group/others (mode ${mode.toString(8)}). Restrict it to the service user, for example chmod 600.`
+          );
+        }
+      } catch {
+        // readFileSync above already validated readability.
+      }
+
+      console.log('[self-hosted] Native TLS enabled. Renew certificates and restart the process to apply them.');
     }
-  });
+
+    const handleNodeRequest = async (req: http.IncomingMessage, res: http.ServerResponse): Promise<void> => {
+      try {
+        const { request, rejection } = nodeRequestToWebRequest(req, {
+          trustProxy: config.trustProxy,
+          maxUploadBytes: config.maxUploadBytes,
+        });
+
+        const webResponse = rejection
+          ? applyCors(request, rejection, env as any)
+          : await handleHttpRequest(request, env);
+        await webResponseToNodeResponse(addTransportSecurityHeader(request, webResponse), res);
+      } catch (error) {
+        console.error('Request error:', error);
+        if (!res.headersSent) {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Internal server error' }));
+        } else if (!res.destroyed) {
+          res.destroy();
+        }
+      }
+    };
+
+    return (tlsOptions
+      ? https.createServer(tlsOptions, handleNodeRequest)
+      : http.createServer(handleNodeRequest)) as http.Server;
+  })();
 
   const notificationsHub = setupNotificationsHub(
     server,
@@ -192,7 +229,8 @@ export async function startServer(): Promise<void> {
 
   await new Promise<void>((resolve) => {
     server.listen(config.port, config.host, () => {
-      console.log(`NodeWarden self-hosted server running at http://${config.host}:${config.port}`);
+      const scheme = config.tlsCertPath && config.tlsKeyPath ? 'https' : 'http';
+      console.log(`NodeWarden self-hosted server running at ${scheme}://${config.host}:${config.port}`);
       resolve();
     });
   });

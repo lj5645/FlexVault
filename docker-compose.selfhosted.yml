@@ -20,9 +20,16 @@ services:
       # host header seen by the container.
       - WEBAUTHN_RP_ID=${WEBAUTHN_RP_ID:-}
       - WEBAUTHN_ALLOWED_ORIGINS=${WEBAUTHN_ALLOWED_ORIGINS:-}
+      # Native HTTPS (optional): mount the certificate files read-only and set
+      # both paths. Certificate renewal requires a container restart.
+      - TLS_CERT_PATH=${TLS_CERT_PATH:-}
+      - TLS_KEY_PATH=${TLS_KEY_PATH:-}
+      - TLS_KEY_PASSPHRASE=${TLS_KEY_PASSPHRASE:-}
     volumes:
       # Keep the historical volume name so existing deployments do not lose data.
       - nodewarden-data:/app/data
+      # Example read-only certificate mount:
+      # - /etc/letsencrypt/live/vault.example.com:/certs:ro
     # The server never needs elevated privileges: drop all capabilities and
     # block setuid/setgid binaries from gaining them back.
     security_opt:
@@ -31,7 +38,9 @@ services:
       - ALL
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/version"]
+      # Tries HTTPS first (with certificate verification disabled for the local
+      # loopback probe), then falls back to HTTP when native TLS is not enabled.
+      test: ["CMD-SHELL", "wget -q --no-check-certificate -O /dev/null https://localhost:3000/api/version 2>/dev/null || wget -q -O /dev/null http://localhost:3000/api/version"]
       interval: 30s
       timeout: 10s
       retries: 3
