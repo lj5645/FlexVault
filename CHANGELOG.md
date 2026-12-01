@@ -4,6 +4,14 @@
 
 本仓库在 [NodeWarden](https://github.com/shuaiplus/nodewarden) 基础上新增了 Node.js 自托管部署能力，并保持与 Cloudflare Workers 部署模式完全兼容。
 
+### 版本号约定（2026-12-01 起）
+
+- 版本号取上游官方版本（如 `1.8.2`）加一位补丁号，格式 `X.Y.Z.N`，N 为本仓库在该上游版本之上的修改次数
+- 每次本地修改或上游同步后需要出新镜像时，N 递增：`1.8.2.1` → `1.8.2.2` → …
+- 上游升级到新版本时重置补丁号，如上游 `1.8.3` → 本仓库 `1.8.3.1`
+- `package.json`、`package-lock.json`、`shared/app-version.ts`（页面底部显示与备份清单）与 Docker 镜像标签保持一致
+- 此前使用的 `1.8.0.2`、`1.8.1`、`1.8.2`、`1.8.3`、`1.8.4`、`1.8.5` 为旧编号方式，不再沿用
+
 ### 发布（2026-12-01, 镜像 `1.8.5`）
 
 - GitHub Actions 运行 [46672517405](https://github.com/lj5645/FlexVault/actions/runs/46672517405) 全部通过：`build (amd64)`、`build (arm64)`、`merge`、`verify-image`
