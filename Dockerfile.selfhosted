@@ -46,7 +46,7 @@ ENV NODE_ENV=production \
 COPY <<'EOF' ./package.json
 {
   "name": "flexvault-server-runtime",
-  "version": "1.8.2.5",
+  "version": "1.8.2.6",
   "private": true,
   "type": "module",
   "dependencies": {

@@ -21,6 +21,30 @@ Release note writing rules:
 7. The English and Chinese versions should match in content and ordering, not be two different summaries.
 -->
 
+# v1.8.2.6 - Readable TLS Startup Errors
+
+### Improved
+
+1. **TLS setup failures now explain the cause and the fix.** Invalid PEM files, a certificate/private-key mismatch, and a wrong or missing `TLS_KEY_PASSPHRASE` are detected before the server starts. The startup log prints a bilingual message with the affected variable, file path, likely cause and concrete fix, followed by the raw OpenSSL error. These messages are printed without a Node stack trace, so the actual problem is no longer buried under internals. Commit: [4a8291b](https://github.com/lj5645/FlexVault/commit/4a8291b).
+
+1. **TLS is validated before the socket opens.** The certificate pair is checked with `tls.createSecureContext` before `https.createServer`, so a broken pair can never leave a listening server that fails on the first connection. Native HTTPS stays opt-in: both `TLS_CERT_PATH` and `TLS_KEY_PATH` must be set; leaving both empty or unset keeps the server on HTTP. Commit: [4a8291b](https://github.com/lj5645/FlexVault/commit/4a8291b).
+
+### Fixed
+
+1. **Partial TLS configuration is still rejected loudly.** Setting only one of the two paths stops startup with a bilingual message that asks for both variables, instead of guessing whether HTTPS was intended. Commit: [4a8291b](https://github.com/lj5645/FlexVault/commit/4a8291b).
+
+---
+
+### 改进
+
+1. **TLS 配置失败会说明原因和修复方法。** PEM 非法、证书与私钥不匹配、`TLS_KEY_PASSPHRASE` 缺失或错误时，服务会在启动阶段检测出来，并打印中英双语提示：涉及的变量、文件路径、可能原因、具体处理方式，最后附上 OpenSSL 原始错误。这些提示不再输出 Node 堆栈，问题不会被内部信息淹没。提交：[4a8291b](https://github.com/lj5645/FlexVault/commit/4a8291b)。
+
+1. **在监听端口之前完成 TLS 校验。** 证书与私钥会先通过 `tls.createSecureContext` 校验，再调用 `https.createServer`，因此损坏的证书对不会留下一个看似启动成功、首个连接才失败的进程。原生 HTTPS 仍是手动开启的功能：必须同时设置 `TLS_CERT_PATH` 与 `TLS_KEY_PATH`；两个变量都为空或未设置时继续使用 HTTP。提交：[4a8291b](https://github.com/lj5645/FlexVault/commit/4a8291b)。
+
+### 修复
+
+1. **只配置一个 TLS 变量仍会明确拒绝启动。** 只设置两个路径中的一个时，启动会停止并输出中英双语提示，要求同时设置两个变量，而不是猜测是否要启用 HTTPS。提交：[4a8291b](https://github.com/lj5645/FlexVault/commit/4a8291b)。
+
 # v1.8.2.5 - TLS-Aware Health Checks
 
 ### Improved
