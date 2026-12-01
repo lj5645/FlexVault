@@ -1,14 +1,26 @@
 # syntax=docker/dockerfile:1
 #
-# Self-hosted FlexVault image.
+# Self-hosted FlexVault image (slim).
 #
-# Stage 1 builds the Web Vault (Vite). Stage 2 runs the server with tsx and
-# ships the built frontend so `GET /` works out of the box.
+# Stage 1 builds the Web Vault (Vite) with the full toolchain. Stage 2 runs the
+# server with tsx and ships the built frontend so `GET /` works out of the box.
+#
+# The runtime stage installs only the server dependency closure verified from
+# src/ imports (@libsql/client, @simplewebauthn/server, dotenv, fflate,
+# node-cron, tsx, ws) instead of reusing the frontend build's full
+# node_modules, which also carries vite, wrangler, workerd and the frontend
+# libraries that Vite already bundled into dist/.
+#
+# Ownership is set with COPY --chown instead of `chown -R /app`, so the image
+# never duplicates the application tree in a second layer.
+#
+# Direct dependency versions are pinned from package-lock.json; overrides
+# mirror the root package.json security pins. Keep both in sync when upgrading.
 #
 # The npm version is pinned to match the lockfile generator (npm 10.9.8), so
-# `npm ci` stays deterministic regardless of which npm ships in the base image.
+# `npm ci` stays deterministic in the build stage.
 
-FROM node:22.19-alpine AS frontend
+FROM node:22-alpine AS frontend
 
 WORKDIR /src
 
@@ -20,7 +32,7 @@ RUN npm install -g npm@10.9.8 \
  && npm ci \
  && npm run build
 
-FROM node:22.19-alpine AS runtime
+FROM node:22-alpine AS runtime
 
 WORKDIR /app
 
@@ -29,19 +41,48 @@ ENV NODE_ENV=production \
     STORAGE_PATH=/app/data/attachments \
     FRONTEND_PATH=/app/dist
 
-COPY package.json package-lock.json .npmrc ./
+# Minimal server runtime manifest. `type: module` is required to run the
+# TypeScript sources through tsx. Versions must match package-lock.json.
+COPY <<'EOF' ./package.json
+{
+  "name": "flexvault-server-runtime",
+  "version": "1.8.2.2",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@libsql/client": "0.14.0",
+    "@simplewebauthn/server": "13.3.2",
+    "dotenv": "16.6.1",
+    "fflate": "0.8.3",
+    "node-cron": "3.0.3",
+    "tsx": "4.23.15",
+    "ws": "8.21.0"
+  },
+  "overrides": {
+    "nanoid": "3.3.18",
+    "undici": "8.12.3",
+    "esbuild": ">=0.28.1",
+    "ws": "8.21.0",
+    "uuid": "11.1.1",
+    "browserslist": "4.28.7",
+    "baseline-browser-mapping": "2.11.0"
+  }
+}
+EOF
+
+RUN npm install --omit=dev --no-audit --no-fund
+
 COPY tsconfig.json tsconfig.selfhosted.json ./
-COPY src ./src
-COPY shared ./shared
-COPY migrations ./migrations
+COPY --chown=node:node src ./src
+COPY --chown=node:node shared ./shared
+COPY --chown=node:node migrations ./migrations
 
-# Reuse the install from the build stage (same base image and platform) instead
-# of downloading dependencies twice.
-COPY --from=frontend /src/node_modules ./node_modules
-COPY --from=frontend /src/dist ./dist
+# Built frontend from the build stage.
+COPY --chown=node:node --from=frontend /src/dist ./dist
 
+# Only the data directory needs writable ownership; never chown -R /app.
 RUN mkdir -p /app/data \
- && chown -R node:node /app
+ && chown node:node /app/data
 
 USER node
 
