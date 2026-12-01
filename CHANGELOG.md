@@ -24,7 +24,7 @@
 - GitHub Actions 运行 [46672517405](https://github.com/lj5645/FlexVault/actions/runs/46672517405) 全部通过：`build (amd64)`、`build (arm64)`、`merge`、`verify-image`
 - 推送阿里云 ACR：`flexvault:latest`、`flexvault:1.8.5`，多架构 manifest digest `sha256:cf8ad0b0fc7fcd04032ab6ad1f8fde960bfc6ddcb881b66c02fc95938b95df62`（amd64 `5fb8b75`、arm64 `8749b00`）
 - 拉取命令：`docker pull registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:1.8.5`
-- 该标签为旧编号方式产生的过渡镜像，已废弃；阿里云 ACR 个人版不提供 registry API 删除能力，需在控制台手动删除
+- 该标签为旧编号方式产生的过渡镜像，已废弃，保留在仓库中不再更新；后续版本统一使用 `X.Y.Z.N` 编号
 
 ### 同步上游（2026-12-01, 合并 `954bd05`）
 
