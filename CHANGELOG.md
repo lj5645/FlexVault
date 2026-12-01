@@ -12,6 +12,13 @@
 - `package.json`、`package-lock.json`、`shared/app-version.ts`（页面底部显示与备份清单）与 Docker 镜像标签保持一致
 - 此前使用的 `1.8.0.2`、`1.8.1`、`1.8.2`、`1.8.3`、`1.8.4`、`1.8.5` 为旧编号方式，不再沿用
 
+### 发布（2026-12-01, 镜像 `1.8.2.1`）
+
+- 按新版本号约定重新构建：`package.json`、`package-lock.json`、`shared/app-version.ts` 统一为 `1.8.2.1`
+- GitHub Actions 运行 [46675757307](https://github.com/lj5645/FlexVault/actions/runs/46675757307) 全部通过：`build (amd64)`、`build (arm64)`、`merge`、`verify-image`
+- 推送阿里云 ACR：`flexvault:latest`、`flexvault:1.8.2.1`，多架构 manifest digest `sha256:82e683499c579f4584018dd199658dc17dae108b3428b19396ae87ed6e40c7ee`
+- 拉取命令：`docker pull registry.cn-guangzhou.aliyuncs.com/myskyts/flexvault:1.8.2.1`
+
 ### 发布（2026-12-01, 镜像 `1.8.5`）
 
 - GitHub Actions 运行 [46672517405](https://github.com/lj5645/FlexVault/actions/runs/46672517405) 全部通过：`build (amd64)`、`build (arm64)`、`merge`、`verify-image`
