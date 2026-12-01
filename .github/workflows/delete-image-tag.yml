@@ -47,11 +47,20 @@ jobs:
             exit 1
           fi
           token=$(curl -fsS -u "${USERNAME}:${PASSWORD}" \
-            "${realm}?service=${service}&scope=repository:${repo}:pull,delete,push" | jq -r '.token // .access_token')
+            "${realm}?service=${service}&scope=repository:${repo}:delete" | jq -r '.token // .access_token')
           if [ -z "${token}" ] || [ "${token}" = "null" ]; then
             echo "Failed to obtain registry token" >&2
             exit 1
           fi
+          # Print the granted access claims to see whether delete is allowed.
+          TOKEN="${token}" python3 - <<'PY'
+          import base64, json, os
+          token = os.environ['TOKEN']
+          payload = token.split('.')[1]
+          payload += '=' * (-len(payload) % 4)
+          claims = json.loads(base64.urlsafe_b64decode(payload))
+          print('granted access:', claims.get('access'))
+          PY
 
           # Resolve the tag to its manifest digest (works for index lists too).
           digest=$(curl -sSI -H "Authorization: Bearer ${token}" \
