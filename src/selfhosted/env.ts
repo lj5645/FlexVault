@@ -8,6 +8,7 @@ import {
   createNotificationsHubNamespace,
 } from './websocket';
 import { BackupTransferRunnerLocal } from './backup-transfer-runner';
+import { TlsConfigError } from './tls';
 import { setBackupEndpointPolicy } from '../services/backup-config';
 import http from 'http';
 import path from 'path';
@@ -157,7 +158,11 @@ export function loadConfigFromEnv(): AppConfig {
   const tlsCertPath = process.env.TLS_CERT_PATH?.trim() || undefined;
   const tlsKeyPath = process.env.TLS_KEY_PATH?.trim() || undefined;
   if (!!tlsCertPath !== !!tlsKeyPath) {
-    throw new Error('TLS_CERT_PATH and TLS_KEY_PATH must be set together to enable native HTTPS');
+    throw new TlsConfigError(
+      'TLS_CERT_PATH and TLS_KEY_PATH must be set together to enable native HTTPS.\n' +
+        'TLS 配置错误：TLS_CERT_PATH 与 TLS_KEY_PATH 必须同时设置才能启用原生 HTTPS。\n' +
+        '处理：启用 HTTPS 时请同时设置这两个变量；使用 HTTP 或反向代理终止 TLS 时，请将两个变量都留空。'
+    );
   }
 
   return {

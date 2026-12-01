@@ -24,6 +24,7 @@ import {
   SelfHostedEnv,
 } from './env';
 import { nodeRequestToWebRequest, webResponseToNodeResponse } from './http';
+import { loadTlsOptions, TlsConfigError } from './tls';
 import { StorageService } from '../services/storage';
 import { isAuthRequestExpired } from '../services/storage-auth-request-repo';
 import { handleRequest } from '../router';
@@ -149,18 +150,11 @@ export async function startServer(): Promise<void> {
   const server = (() => {
     let tlsOptions: https.ServerOptions | null = null;
     if (config.tlsCertPath && config.tlsKeyPath) {
-      try {
-        tlsOptions = {
-          key: fs.readFileSync(config.tlsKeyPath),
-          cert: fs.readFileSync(config.tlsCertPath),
-          passphrase: config.tlsKeyPassphrase,
-          minVersion: 'TLSv1.2',
-        };
-      } catch (error) {
-        throw new Error(
-          `Failed to load TLS certificate or key: ${error instanceof Error ? error.message : String(error)}`
-        );
-      }
+      tlsOptions = loadTlsOptions({
+        certPath: config.tlsCertPath,
+        keyPath: config.tlsKeyPath,
+        passphrase: config.tlsKeyPassphrase,
+      });
 
       try {
         const mode = fs.statSync(config.tlsKeyPath).mode & 0o777;
@@ -307,7 +301,13 @@ function isMainModule(): boolean {
 
 if (isMainModule()) {
   startServer().catch((error) => {
-    console.error('Failed to start server:', error);
+    if (error instanceof TlsConfigError) {
+      // Already translated into an operator-facing message; a stack trace here
+      // only hides the cause and the fix.
+      console.error(`Failed to start server:\n${error.message}`);
+    } else {
+      console.error('Failed to start server:', error);
+    }
     process.exit(1);
   });
 }

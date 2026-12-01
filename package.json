@@ -27,7 +27,7 @@
     "test:webauthn-mobile": "node --test scripts/webauthn-mobile-connector.test.mjs",
     "test:webauthn-connector": "node --test scripts/webauthn-connector.test.mjs && tsx --test scripts/webauthn-connector-headers.test.ts",
     "test:webauthn-connectors": "node --test scripts/webauthn-mobile-connector.test.mjs scripts/webauthn-connector.test.mjs && tsx --test scripts/webauthn-connector-headers.test.ts",
-    "test:selfhosted": "tsx --import ./scripts/offline-workers-loader.mjs --test scripts/selfhosted-http.test.ts scripts/selfhosted-assets.test.ts scripts/selfhosted-storage.test.ts scripts/selfhosted-websocket.test.ts scripts/selfhosted-backup-transfer.test.ts",
+    "test:selfhosted": "tsx --import ./scripts/offline-workers-loader.mjs --test scripts/selfhosted-http.test.ts scripts/selfhosted-assets.test.ts scripts/selfhosted-tls.test.ts scripts/selfhosted-storage.test.ts scripts/selfhosted-websocket.test.ts scripts/selfhosted-backup-transfer.test.ts",
     "deploy": "wrangler deploy",
     "deploy:kv": "node scripts/ensure-kv.cjs && wrangler deploy -c wrangler.kv.toml",
     "deploy:demo": "npm run build:demo && wrangler pages deploy dist --project-name nw-demo"
