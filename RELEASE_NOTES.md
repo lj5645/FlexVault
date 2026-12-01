@@ -21,6 +21,22 @@ Release note writing rules:
 7. The English and Chinese versions should match in content and ordering, not be two different summaries.
 -->
 
+# v1.8.2.5 - TLS-Aware Health Checks
+
+### Improved
+
+1. **Health checks follow the TLS configuration.** Docker and Compose health checks now probe HTTPS only when both `TLS_CERT_PATH` and `TLS_KEY_PATH` are set and non-empty; otherwise they probe HTTP directly. The previous "try HTTPS, then fall back to HTTP" logic is removed. Commit: [542d7c3](https://github.com/lj5645/FlexVault/commit/542d7c3).
+
+1. **TLS errors still fail closed.** When the TLS paths are configured but the certificate or key cannot be read, the server refuses to start instead of silently serving plaintext; the container then reports unhealthy. Commit: [542d7c3](https://github.com/lj5645/FlexVault/commit/542d7c3).
+
+---
+
+### 改进
+
+1. **健康检查按 TLS 配置选择协议。** Docker 和 Compose 健康检查现在只在 `TLS_CERT_PATH` 与 `TLS_KEY_PATH` 都非空时探测 HTTPS，否则直接探测 HTTP，不再使用“先 HTTPS 再回退 HTTP”的逻辑。提交：[542d7c3](https://github.com/lj5645/FlexVault/commit/542d7c3)。
+
+1. **TLS 配置错误仍然失败关闭。** 如果配置了 TLS 路径但证书或私钥无法读取，服务会拒绝启动，而不是静默提供明文 HTTP；容器随后会显示不健康。提交：[542d7c3](https://github.com/lj5645/FlexVault/commit/542d7c3)。
+
 # v1.8.2.4 - Native HTTPS for Self-Hosted Deployments
 
 ### Added
