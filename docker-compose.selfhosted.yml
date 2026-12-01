@@ -38,9 +38,10 @@ services:
       - ALL
     restart: unless-stopped
     healthcheck:
-      # Tries HTTPS first (with certificate verification disabled for the local
-      # loopback probe), then falls back to HTTP when native TLS is not enabled.
-      test: ["CMD-SHELL", "wget -q --no-check-certificate -O /dev/null https://localhost:3000/api/version 2>/dev/null || wget -q -O /dev/null http://localhost:3000/api/version"]
+      # HTTPS only when both TLS paths are configured; otherwise probe HTTP.
+      # A misconfigured certificate makes the server fail at startup instead of
+      # silently accepting plaintext traffic.
+      test: ["CMD-SHELL", "if [ -n \"$$TLS_CERT_PATH\" ] && [ -n \"$$TLS_KEY_PATH\" ]; then wget -q --no-check-certificate -O /dev/null https://localhost:3000/api/version; else wget -q -O /dev/null http://localhost:3000/api/version; fi"]
       interval: 30s
       timeout: 10s
       retries: 3
