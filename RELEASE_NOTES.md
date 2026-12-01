@@ -33,6 +33,8 @@ Release note writing rules:
 
 1. **Much smaller container image.** The runtime stage now installs only the server dependency closure and no longer carries the frontend build toolchain or frontend libraries. Ownership uses `COPY --chown` instead of duplicating `/app` with `chown -R`, and the base image moves to `node:22-alpine` to match the required Node.js range. The local runtime closure drops from 336.5 MB to 35 MB of `node_modules`. Commit: [bc5d065](https://github.com/lj5645/FlexVault/commit/bc5d065).
 
+1. **Published images.** Run [46695460994](https://github.com/lj5645/FlexVault/actions/runs/46695460994) published `1.8.2.3` and `latest` to Aliyun ACR and GHCR with the same multi-architecture digest `sha256:874dab4ff6a2865b5d5e60521dab3f0aeb6f1d395472fd3219b72ff51055b7ba`. The compressed image is 94.7 MB for amd64 and 92.8 MB for arm64, down from 364.8 MB / 359.6 MB in `1.8.2.2`. Commit: [6c47c61](https://github.com/lj5645/FlexVault/commit/6c47c61).
+
 ### Fixed
 
 1. **Regression coverage for backup routing.** Added tests that the self-hosted runner no longer answers 501, that the SSRF policy blocks private hosts by default, and that the opt-in relaxes it. The self-hosted suite now runs 30 tests. Commit: [e0ad555](https://github.com/lj5645/FlexVault/commit/e0ad555).
@@ -48,6 +50,8 @@ Release note writing rules:
 ### 改进
 
 1. **容器镜像显著瘦身。** 运行阶段只安装服务端依赖闭包，不再携带前端构建工具链和前端库；属主改用 `COPY --chown`，避免 `chown -R` 复制整个 `/app`；基础镜像改为 `node:22-alpine`，与要求的 Node.js 版本范围一致。本地运行时依赖从 336.5 MB 降至 35 MB。提交：[bc5d065](https://github.com/lj5645/FlexVault/commit/bc5d065)。
+
+1. **镜像发布。** 运行 [46695460994](https://github.com/lj5645/FlexVault/actions/runs/46695460994) 向阿里云 ACR 和 GHCR 发布了 `1.8.2.3` 与 `latest`，多架构 digest 均为 `sha256:874dab4ff6a2865b5d5e60521dab3f0aeb6f1d395472fd3219b72ff51055b7ba`。压缩后镜像 amd64 为 94.7 MB、arm64 为 92.8 MB，相比 `1.8.2.2` 的 364.8 MB / 359.6 MB 明显减小。提交：[6c47c61](https://github.com/lj5645/FlexVault/commit/6c47c61)。
 
 ### 修复
 
