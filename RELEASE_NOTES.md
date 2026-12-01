@@ -29,6 +29,8 @@ Release note writing rules:
 
 1. **TLS errors still fail closed.** When the TLS paths are configured but the certificate or key cannot be read, the server refuses to start instead of silently serving plaintext; the container then reports unhealthy. Commit: [542d7c3](https://github.com/lj5645/FlexVault/commit/542d7c3).
 
+1. **Published images.** Run [46702041754](https://github.com/lj5645/FlexVault/actions/runs/46702041754) published `1.8.2.5` and `latest` to Aliyun ACR and GHCR with the same digest `sha256:70e09afc2428ab03e2e536e223061ce71b4ba764fa25cc837a1c083c48e27e96`. The compressed image remains 94.7 MB for amd64 and 92.8 MB for arm64. Commit: [1c6bd02](https://github.com/lj5645/FlexVault/commit/1c6bd02).
+
 ---
 
 ### 改进
@@ -36,6 +38,8 @@ Release note writing rules:
 1. **健康检查按 TLS 配置选择协议。** Docker 和 Compose 健康检查现在只在 `TLS_CERT_PATH` 与 `TLS_KEY_PATH` 都非空时探测 HTTPS，否则直接探测 HTTP，不再使用“先 HTTPS 再回退 HTTP”的逻辑。提交：[542d7c3](https://github.com/lj5645/FlexVault/commit/542d7c3)。
 
 1. **TLS 配置错误仍然失败关闭。** 如果配置了 TLS 路径但证书或私钥无法读取，服务会拒绝启动，而不是静默提供明文 HTTP；容器随后会显示不健康。提交：[542d7c3](https://github.com/lj5645/FlexVault/commit/542d7c3)。
+
+1. **镜像发布。** 运行 [46702041754](https://github.com/lj5645/FlexVault/actions/runs/46702041754) 向阿里云 ACR 和 GHCR 发布了 `1.8.2.5` 与 `latest`，digest 均为 `sha256:70e09afc2428ab03e2e536e223061ce71b4ba764fa25cc837a1c083c48e27e96`。压缩后镜像保持 amd64 94.7 MB、arm64 92.8 MB。提交：[1c6bd02](https://github.com/lj5645/FlexVault/commit/1c6bd02)。
 
 # v1.8.2.4 - Native HTTPS for Self-Hosted Deployments
 
