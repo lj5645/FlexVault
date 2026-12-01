@@ -21,6 +21,38 @@ Release note writing rules:
 7. The English and Chinese versions should match in content and ordering, not be two different summaries.
 -->
 
+# v1.8.2.3 - Self-Hosted Remote Backups and a Slimmer Image
+
+### Added
+
+1. **WebDAV and S3 backups in self-hosted mode.** The backup center now performs real remote transfers on Node.js and Docker instead of returning "not supported": manual and scheduled uploads, optional attachments, remote backup browsing, download, and restore. The adapter reuses the upstream backup runner in-process with an in-memory job lease, which matches the single-process deployment model. Commit: [e0ad555](https://github.com/lj5645/FlexVault/commit/e0ad555).
+
+1. **Opt-in LAN backup targets.** Administrators who back up to a NAS can set `BACKUP_ALLOW_PRIVATE_HOSTS=1`; the default keeps loopback and private addresses blocked. For self-signed backup certificates, use `NODE_EXTRA_CA_CERTS` rather than disabling TLS verification. Commit: [e0ad555](https://github.com/lj5645/FlexVault/commit/e0ad555).
+
+### Improved
+
+1. **Much smaller container image.** The runtime stage now installs only the server dependency closure and no longer carries the frontend build toolchain or frontend libraries. Ownership uses `COPY --chown` instead of duplicating `/app` with `chown -R`, and the base image moves to `node:22-alpine` to match the required Node.js range. The local runtime closure drops from 336.5 MB to 35 MB of `node_modules`. Commit: [bc5d065](https://github.com/lj5645/FlexVault/commit/bc5d065).
+
+### Fixed
+
+1. **Regression coverage for backup routing.** Added tests that the self-hosted runner no longer answers 501, that the SSRF policy blocks private hosts by default, and that the opt-in relaxes it. The self-hosted suite now runs 30 tests. Commit: [e0ad555](https://github.com/lj5645/FlexVault/commit/e0ad555).
+
+---
+
+### 新增
+
+1. **自托管模式支持 WebDAV / S3 远程备份。** 备份中心现在会在 Node.js 和 Docker 上真正执行远程传输，不再返回“不支持”：支持手动和定时上传、可选附件、远程备份浏览、下载和恢复。适配层在进程内复用上游备份运行器，并使用内存任务租约，符合单进程部署模型。提交：[e0ad555](https://github.com/lj5645/FlexVault/commit/e0ad555)。
+
+1. **可选的局域网备份目标。** 需要备份到 NAS 的管理员可以设置 `BACKUP_ALLOW_PRIVATE_HOSTS=1`；默认仍阻止回环和私有地址。自签备份证书请使用 `NODE_EXTRA_CA_CERTS`，不要关闭 TLS 校验。提交：[e0ad555](https://github.com/lj5645/FlexVault/commit/e0ad555)。
+
+### 改进
+
+1. **容器镜像显著瘦身。** 运行阶段只安装服务端依赖闭包，不再携带前端构建工具链和前端库；属主改用 `COPY --chown`，避免 `chown -R` 复制整个 `/app`；基础镜像改为 `node:22-alpine`，与要求的 Node.js 版本范围一致。本地运行时依赖从 336.5 MB 降至 35 MB。提交：[bc5d065](https://github.com/lj5645/FlexVault/commit/bc5d065)。
+
+### 修复
+
+1. **补充备份路由回归测试。** 新增测试确认自托管运行器不再返回 501、默认 SSRF 策略会阻止私有地址、显式开启后才会放行；自托管测试组现在共 30 例。提交：[e0ad555](https://github.com/lj5645/FlexVault/commit/e0ad555)。
+
 # v1.8.2.2 - Self-Hosted Security Hardening
 
 ### Added
