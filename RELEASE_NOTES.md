@@ -21,6 +21,258 @@ Release note writing rules:
 7. The English and Chinese versions should match in content and ordering, not be two different summaries.
 -->
 
+# v1.8.2.2 - Self-Hosted Security Hardening
+
+### Added
+
+1. **Startup rejection of documented placeholder secrets.** Copying `.env.selfhosted.example` without editing `JWT_SECRET` used to start the server with a publicly known signing key, allowing forged admin tokens. The server now refuses to start and suggests generating a value with `openssl rand -hex 32`. Commit: [364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260).
+
+1. **Strict-Transport-Security for HTTPS deployments.** Responses served over HTTPS, including through a trusted `X-Forwarded-Proto`, now carry `Strict-Transport-Security: max-age=31536000`. Plain HTTP deployments are unchanged. Commit: [364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260).
+
+### Improved
+
+1. **Safer proxy configuration.** Setting `TRUST_PROXY=1` now prints a startup warning explaining that the reverse proxy must overwrite `X-Forwarded-*` and `X-Real-IP`; forwarding client-supplied values would let clients spoof their address and origin. Commit: [364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260).
+
+1. **Bounded self-hosted cache.** The Node.js Cache API shim now keeps at most 256 entries and prunes expired ones, fixing memory growth caused by one cached `/api/sync` snapshot per vault revision. Commit: [364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260).
+
+1. **Hardened container defaults.** The bundled Compose file now sets `no-new-privileges:true` and drops all Linux capabilities. Commit: [364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260).
+
+### Fixed
+
+1. **Regression coverage for the new safeguards.** The self-hosted test suite now covers HTTPS-only HSTS and placeholder-secret rejection, for a total of 27 tests. Commit: [364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260).
+
+---
+
+### 新增
+
+1. **启动时拒绝文档中的占位密钥。** 复制 `.env.selfhosted.example` 却不修改 `JWT_SECRET` 时，服务会使用公开已知的签名密钥启动，可能被伪造管理员令牌。现在服务拒绝启动，并提示用 `openssl rand -hex 32` 生成密钥。提交：[364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260)。
+
+1. **HTTPS 部署下发 Strict-Transport-Security。** HTTPS 请求（包括可信代理转发的 `X-Forwarded-Proto`）的响应现在带有 `Strict-Transport-Security: max-age=31536000`。纯 HTTP 部署行为不变。提交：[364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260)。
+
+### 改进
+
+1. **更安全的反向代理配置。** 设置 `TRUST_PROXY=1` 时现在会打印启动警告，说明反向代理必须覆盖 `X-Forwarded-*` 和 `X-Real-IP`；透传客户端提供的值会让客户端伪造地址和来源。提交：[364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260)。
+
+1. **自托管缓存增加上限。** Node.js Cache API shim 现在最多保存 256 条并清理过期项，修复每个密码库修订都缓存一份 `/api/sync` 快照导致的内存增长。提交：[364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260)。
+
+1. **容器默认权限收敛。** 自带的 Compose 文件现在设置 `no-new-privileges:true` 并丢弃全部 Linux capabilities。提交：[364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260)。
+
+### 修复
+
+1. **为新增防护补充回归测试。** 自托管测试组现在覆盖仅 HTTPS 下发 HSTS 和占位密钥被拒绝，总数达到 27 例。提交：[364975a](https://github.com/lj5645/FlexVault/commit/364975aaec69480716312d4ec35cef27c9fa0260)。
+
+# v1.8.2.1 - Version Numbers Based on Upstream Releases
+
+### Improved
+
+1. **Upstream-based `X.Y.Z.N` versioning.** Local releases now append a revision counter to the upstream version, starting at `1.8.2.1` for the first image based on NodeWarden 1.8.2. `package.json`, `package-lock.json`, and `shared/app-version.ts` stay in sync with the image tag. Commit: [fac6cd0](https://github.com/lj5645/FlexVault/commit/fac6cd0).
+
+1. **Rebuilt multi-architecture images.** Actions run [46675757307](https://github.com/lj5645/FlexVault/actions/runs/46675757307) built `linux/amd64` and `linux/arm64`, then published `latest` and `1.8.2.1` to Aliyun ACR with manifest digest `sha256:82e683499c579f4584018dd199658dc17dae108b3428b19396ae87ed6e40c7ee`. Commit: [fac6cd0](https://github.com/lj5645/FlexVault/commit/fac6cd0).
+
+---
+
+### 改进
+
+1. **改用基于上游版本的 `X.Y.Z.N` 编号。** 本地发布在上游版本后追加修订序号，首个基于 NodeWarden 1.8.2 的镜像为 `1.8.2.1`。`package.json`、`package-lock.json` 和 `shared/app-version.ts` 与镜像标签保持一致。提交：[fac6cd0](https://github.com/lj5645/FlexVault/commit/fac6cd0)。
+
+1. **重建多架构镜像。** Actions 运行 [46675757307](https://github.com/lj5645/FlexVault/actions/runs/46675757307) 构建了 `linux/amd64` 和 `linux/arm64`，并向阿里云 ACR 推送 `latest` 和 `1.8.2.1`，manifest digest 为 `sha256:82e683499c579f4584018dd199658dc17dae108b3428b19396ae87ed6e40c7ee`。提交：[fac6cd0](https://github.com/lj5645/FlexVault/commit/fac6cd0)。
+
+# v1.8.5 - Transitional Image Tag (Deprecated)
+
+### Improved
+
+1. **Deprecated transitional tag.** `1.8.5` was published before the upstream-based numbering and is kept only so existing deployments can still pull it. New installations should use `latest` or `1.8.2.2` and later. Commit: [619cd90](https://github.com/lj5645/FlexVault/commit/619cd90).
+
+---
+
+### 改进
+
+1. **过渡镜像标签已废弃。** `1.8.5` 在改用上游版本号之前发布，仅为让现有部署继续拉取而保留。新部署请使用 `latest` 或 `1.8.2.2` 及更高版本。提交：[619cd90](https://github.com/lj5645/FlexVault/commit/619cd90)。
+
+# v1.8.4 - Multi-Architecture Builds and Registry Choice
+
+### Added
+
+1. **GitHub Container Registry target.** The Docker workflow can publish to GHCR in addition to Aliyun ACR (`target: ghcr`), using the built-in `GITHUB_TOKEN` with `packages: write`. Commit: [587d40e](https://github.com/lj5645/FlexVault/commit/587d40e).
+
+1. **Aliyun ACR as the default target.** Once the ACR credentials were restored, the workflow defaulted back to Aliyun. Commit: [b49d47d](https://github.com/lj5645/FlexVault/commit/b49d47d).
+
+### Improved
+
+1. **Native per-architecture builds.** `amd64` and `arm64` images are built on native runners and merged into one multi-architecture manifest, avoiding QEMU slowdowns. Commit: [7308aba](https://github.com/lj5645/FlexVault/commit/7308aba).
+
+1. **Published images.** Runs [44225740712](https://github.com/lj5645/FlexVault/actions/runs/44225740712) (GHCR) and [44226506889](https://github.com/lj5645/FlexVault/actions/runs/44226506889) (Aliyun) published `latest` and `1.8.4` with the same digest `sha256:513de5e4a288be13251deaa730a69100946ac8dff0914c8ddf5793ebde7f1934`.
+
+---
+
+### 新增
+
+1. **支持 GitHub Container Registry。** Docker 工作流除阿里云 ACR 外还可以推送到 GHCR（`target: ghcr`），使用内置 `GITHUB_TOKEN` 和 `packages: write` 权限。提交：[587d40e](https://github.com/lj5645/FlexVault/commit/587d40e)。
+
+1. **阿里云 ACR 恢复为默认目标。** ACR 凭据恢复后，工作流默认重新使用阿里云。提交：[b49d47d](https://github.com/lj5645/FlexVault/commit/b49d47d)。
+
+### 改进
+
+1. **原生架构构建。** `amd64` 和 `arm64` 镜像分别在原生 runner 上构建，再合并为单个多架构 manifest，避免 QEMU 带来的性能损失。提交：[7308aba](https://github.com/lj5645/FlexVault/commit/7308aba)。
+
+1. **镜像发布。** 运行 [44225740712](https://github.com/lj5645/FlexVault/actions/runs/44225740712)（GHCR）和 [44226506889](https://github.com/lj5645/FlexVault/actions/runs/44226506889)（阿里云）发布了 `latest` 和 `1.8.4`，digest 均为 `sha256:513de5e4a288be13251deaa730a69100946ac8dff0914c8ddf5793ebde7f1934`。
+
+# v1.8.3 - Self-Hosted Notification Reliability
+
+### Fixed
+
+1. **Self-hosted `Request` object crash.** `NotificationsHubStub.fetch()` no longer throws `Invalid URL` when it receives a `Request` object. Commit: [be8f1c9](https://github.com/lj5645/FlexVault/commit/be8f1c9).
+
+1. **Noindex headers on self-hosted HTML.** HTML and `robots.txt` responses now carry `X-Robots-Tag`, matching the Workers entrypoint. Commit: [be8f1c9](https://github.com/lj5645/FlexVault/commit/be8f1c9).
+
+1. **Anonymous notification hub and auth-request broadcasts.** `/notifications/anonymous-hub` is supported, and `/internal/auth-request-response` now broadcasts `AuthRequestResponseRecieved` instead of returning 204 silently. Commit: [be8f1c9](https://github.com/lj5645/FlexVault/commit/be8f1c9).
+
+1. **SignalR MessagePack clients.** Pushes are encoded per connection protocol (JSON text frames or MessagePack binary frames), so MessagePack clients can parse notifications after the handshake. Commit: [be8f1c9](https://github.com/lj5645/FlexVault/commit/be8f1c9).
+
+1. **WebSocket ticket expiry alignment.** Token expiry now uses `<=`, matching the upstream Durable Object behavior. Commit: [be8f1c9](https://github.com/lj5645/FlexVault/commit/be8f1c9).
+
+1. **Push-relay backoff.** After a network or HTTP failure, the push relay backs off for five minutes instead of retrying on every vault notification. Commit: [f73b3f7](https://github.com/lj5645/FlexVault/commit/f73b3f7).
+
+1. **Published image.** Run [41288887620](https://github.com/lj5645/FlexVault/actions/runs/41288887620) published `latest` and `1.8.3` to Aliyun ACR with digest `sha256:a702ce6a4f8fd29335234999fabcf7395797a87315b8cefcde1877f9100f151b`.
+
+---
+
+### 修复
+
+1. **自托管 `Request` 对象崩溃。** `NotificationsHubStub.fetch()` 收到 `Request` 对象时不再抛出 `Invalid URL`。提交：[be8f1c9](https://github.com/lj5645/FlexVault/commit/be8f1c9)。
+
+1. **自托管 HTML 增加 noindex 头。** HTML 和 `robots.txt` 响应现在带有 `X-Robots-Tag`，与 Workers 入口保持一致。提交：[be8f1c9](https://github.com/lj5645/FlexVault/commit/be8f1c9)。
+
+1. **匿名通知 hub 与认证请求广播。** 支持 `/notifications/anonymous-hub`，`/internal/auth-request-response` 现在会广播 `AuthRequestResponseRecieved`，不再静默返回 204。提交：[be8f1c9](https://github.com/lj5645/FlexVault/commit/be8f1c9)。
+
+1. **SignalR MessagePack 客户端。** 推送会按连接协议编码（JSON 文本帧或 MessagePack 二进制帧），MessagePack 客户端握手后可以正常解析通知。提交：[be8f1c9](https://github.com/lj5645/FlexVault/commit/be8f1c9)。
+
+1. **WebSocket 票据过期判断对齐。** 过期判断改为 `<=`，与上游 Durable Object 行为一致。提交：[be8f1c9](https://github.com/lj5645/FlexVault/commit/be8f1c9)。
+
+1. **推送中继退避。** 网络或 HTTP 失败后，推送中继退避五分钟，不再在每次密码库通知时重试。提交：[f73b3f7](https://github.com/lj5645/FlexVault/commit/f73b3f7)。
+
+1. **镜像发布。** 运行 [41288887620](https://github.com/lj5645/FlexVault/actions/runs/41288887620) 向阿里云 ACR 推送 `latest` 和 `1.8.3`，digest 为 `sha256:a702ce6a4f8fd29335234999fabcf7395797a87315b8cefcde1877f9100f151b`。
+
+# v1.8.0 (Fork) - Self-Hosted Parity with Upstream v1.8.0
+
+### Added
+
+1. **WebSocket connection tokens in self-hosted mode.** The Node.js notification hub implements `/internal/ws-token` and `/internal/ws-token/consume`, and accepts one-time `?id=<ticket>` upgrades while keeping the legacy `?access_token=` path optional. Commit: [6400fc9](https://github.com/lj5645/FlexVault/commit/6400fc9).
+
+1. **Self-hosted compatibility with the new upstream API surface.** Added `HIDE_WEB_VAULT`, WebAuthn/Yubico environment fields, and the `BACKUP_TRANSFER_RUNNER` placeholder required by the v1.8.0 worker code. Commit: [c4766f9](https://github.com/lj5645/FlexVault/commit/c4766f9).
+
+### Fixed
+
+1. **`/notifications/hub/negotiate` returned 500.** The stub now implements the token endpoints required after the upstream WebSocket ticket change. Commit: [c0e2862](https://github.com/lj5645/FlexVault/commit/c0e2862).
+
+1. **Hardcoded loader path broke Docker.** `cloudflare-workers-loader.mjs` now resolves stubs relative to `import.meta.url` instead of an absolute developer path. Commit: [c0e2862](https://github.com/lj5645/FlexVault/commit/c0e2862).
+
+1. **SQLite `dump()` returned JSON.** The adapter now reads the database file so backups contain a real SQLite database. Commit: [61014f7](https://github.com/lj5645/FlexVault/commit/61014f7).
+
+1. **Attachment path prefix escape.** `FileSystemR2Adapter.validatePath()` now compares against `basePath + path.sep`, so a sibling such as `/app/data/attachments-evil` is rejected. Commit: [61014f7](https://github.com/lj5645/FlexVault/commit/61014f7).
+
+1. **Abrupt shutdown.** SIGINT/SIGTERM now wait for in-flight requests with a 10-second timeout instead of calling `process.exit(0)` immediately. Commit: [61014f7](https://github.com/lj5645/FlexVault/commit/61014f7).
+
+1. **`HIDE_WEB_VAULT` was ignored.** `SelfHostedEnv` now carries the flag, so the Web Vault can be hidden as documented. Commit: [c4766f9](https://github.com/lj5645/FlexVault/commit/c4766f9).
+
+1. **SQLite concurrency and cleanup.** Enabled WAL mode, set a 5-second `busy_timeout`, and closed the database during shutdown. Commit: [c4766f9](https://github.com/lj5645/FlexVault/commit/c4766f9).
+
+---
+
+### 新增
+
+1. **自托管模式支持 WebSocket 连接令牌。** Node.js 通知中心实现了 `/internal/ws-token` 和 `/internal/ws-token/consume`，接受一次性 `?id=<ticket>` 升级，同时保留可选的旧 `?access_token=` 路径。提交：[6400fc9](https://github.com/lj5645/FlexVault/commit/6400fc9)。
+
+1. **对齐 v1.8.0 上游 API。** 补充 `HIDE_WEB_VAULT`、WebAuthn/Yubico 环境字段，以及新 worker 代码需要的 `BACKUP_TRANSFER_RUNNER` 占位实现。提交：[c4766f9](https://github.com/lj5645/FlexVault/commit/c4766f9)。
+
+### 修复
+
+1. **`/notifications/hub/negotiate` 返回 500。** stub 现在实现了上游 WebSocket 票据机制要求的端点。提交：[c0e2862](https://github.com/lj5645/FlexVault/commit/c0e2862)。
+
+1. **loader 硬编码路径导致 Docker 启动失败。** `cloudflare-workers-loader.mjs` 现在基于 `import.meta.url` 相对解析 stub，不再使用开发者机器的绝对路径。提交：[c0e2862](https://github.com/lj5645/FlexVault/commit/c0e2862)。
+
+1. **SQLite `dump()` 返回 JSON。** 适配器改为直接读取数据库文件，备份内容是真正的 SQLite 数据库。提交：[61014f7](https://github.com/lj5645/FlexVault/commit/61014f7)。
+
+1. **附件路径前缀逃逸。** `FileSystemR2Adapter.validatePath()` 改为比较 `basePath + path.sep`，拒绝 `/app/data/attachments-evil` 这类同前缀兄弟目录。提交：[61014f7](https://github.com/lj5645/FlexVault/commit/61014f7)。
+
+1. **关闭流程中断请求。** SIGINT/SIGTERM 现在等待在途请求，并带 10 秒超时，不再直接调用 `process.exit(0)`。提交：[61014f7](https://github.com/lj5645/FlexVault/commit/61014f7)。
+
+1. **`HIDE_WEB_VAULT` 不生效。** `SelfHostedEnv` 现在包含该标志，可以按文档隐藏 Web Vault。提交：[c4766f9](https://github.com/lj5645/FlexVault/commit/c4766f9)。
+
+1. **SQLite 并发与清理。** 启用 WAL 模式、设置 5 秒 `busy_timeout`，并在关闭时关闭数据库。提交：[c4766f9](https://github.com/lj5645/FlexVault/commit/c4766f9)。
+
+# v1.7.4 (Fork) - Node.js Runtime Bring-Up
+
+### Added
+
+1. **Complete Node.js runtime for the upstream worker.** Added the D1/SQLite and R2/filesystem adapters, the Durable Object replacement for notifications, the `cloudflare:workers` ESM loader, and the backup runner stub. Commit: [d51fbc6](https://github.com/lj5645/FlexVault/commit/d51fbc6).
+
+### Fixed
+
+1. **`caches.default` was undefined.** Added a Cache API polyfill so upstream handlers can cache responses in Node.js. Commit: [d51fbc6](https://github.com/lj5645/FlexVault/commit/d51fbc6).
+
+1. **Scheduled backup stub errors.** The stub returns 409 for `/internal/run-scheduled-backups` so the caller skips silently. Commit: [d51fbc6](https://github.com/lj5645/FlexVault/commit/d51fbc6).
+
+1. **Docker build and runtime failures.** Synchronized `package-lock.json`, upgraded the base image to `node:22-alpine`, and regenerated the lock file with npm 10.9.8 to match the container. Commits: [ad4ccdb](https://github.com/lj5645/FlexVault/commit/ad4ccdb), [89fe9b9](https://github.com/lj5645/FlexVault/commit/89fe9b9).
+
+---
+
+### 新增
+
+1. **为上游 worker 提供完整的 Node.js 运行时。** 新增 D1/SQLite 与 R2/文件系统适配器、通知 Durable Object 替代实现、`cloudflare:workers` ESM loader，以及备份执行器 stub。提交：[d51fbc6](https://github.com/lj5645/FlexVault/commit/d51fbc6)。
+
+### 修复
+
+1. **`caches.default` 未定义。** 新增 Cache API polyfill，让上游处理器可以在 Node.js 中缓存响应。提交：[d51fbc6](https://github.com/lj5645/FlexVault/commit/d51fbc6)。
+
+1. **定时备份 stub 报错。** stub 对 `/internal/run-scheduled-backups` 返回 409，让调用方静默跳过。提交：[d51fbc6](https://github.com/lj5645/FlexVault/commit/d51fbc6)。
+
+1. **Docker 构建与运行失败。** 同步 `package-lock.json`，基础镜像升级到 `node:22-alpine`，并使用与容器一致的 npm 10.9.8 重新生成 lock 文件。提交：[ad4ccdb](https://github.com/lj5645/FlexVault/commit/ad4ccdb)、[89fe9b9](https://github.com/lj5645/FlexVault/commit/89fe9b9)。
+
+# v1.7.1 (Fork) - Initial Self-Hosted Adaptation
+
+### Added
+
+1. **Node.js self-hosted server.** Added the self-hosted entrypoint, SQLite/R2/WebSocket adapters, `cloudflare:workers` loader and stubs, Dockerfile, Compose file, `.env` example, start scripts, and TypeScript configuration. Commits: [c154565](https://github.com/lj5645/FlexVault/commit/c154565), [18bbc70](https://github.com/lj5645/FlexVault/commit/18bbc70).
+
+1. **Project changelog.** Started recording changes; the file is now maintained locally only. Commit: [27f4a19](https://github.com/lj5645/FlexVault/commit/27f4a19).
+
+---
+
+### 新增
+
+1. **Node.js 自托管服务。** 新增自托管入口、SQLite/R2/WebSocket 适配器、`cloudflare:workers` loader 与 stub、Dockerfile、Compose 文件、`.env` 示例、启动脚本和 TypeScript 配置。提交：[c154565](https://github.com/lj5645/FlexVault/commit/c154565)、[18bbc70](https://github.com/lj5645/FlexVault/commit/18bbc70)。
+
+1. **项目变更日志。** 开始记录变更；该文件现在仅本地维护。提交：[27f4a19](https://github.com/lj5645/FlexVault/commit/27f4a19)。
+
+# v1.4.1 - Docker Image Workflow
+
+### Added
+
+1. **Manual multi-architecture image workflow.** Added a GitHub Actions workflow that builds `linux/amd64` and `linux/arm64` images and pushes them to Aliyun ACR, plus image pull instructions. Commit: [f63c1be](https://github.com/lj5645/FlexVault/commit/f63c1be).
+
+---
+
+### 新增
+
+1. **手动多架构镜像工作流。** 新增 GitHub Actions 工作流，构建 `linux/amd64` 和 `linux/arm64` 镜像并推送到阿里云 ACR，同时补充镜像拉取说明。提交：[f63c1be](https://github.com/lj5645/FlexVault/commit/f63c1be)。
+
+# v1.4.0 - Node.js Self-Hosted Server
+
+### Added
+
+1. **Cloudflare Workers to Node.js adaptation.** Added the self-hosted server and adapters so the upstream worker can run on Node.js with SQLite and local attachment storage. Commit: [3d3ef87](https://github.com/lj5645/FlexVault/commit/3d3ef87).
+
+1. **Deployment artifacts.** Added the Dockerfile, Compose file, `.env` example, start scripts, database migration, and TypeScript configuration. Commit: [3d3ef87](https://github.com/lj5645/FlexVault/commit/3d3ef87).
+
+---
+
+### 新增
+
+1. **Cloudflare Workers 到 Node.js 的适配。** 新增自托管服务和适配器，让上游 worker 可以在 Node.js 上运行，并使用 SQLite 和本地附件存储。提交：[3d3ef87](https://github.com/lj5645/FlexVault/commit/3d3ef87)。
+
+1. **部署文件。** 新增 Dockerfile、Compose 文件、`.env` 示例、启动脚本、数据库迁移和 TypeScript 配置。提交：[3d3ef87](https://github.com/lj5645/FlexVault/commit/3d3ef87)。
+
 # v1.8.2 - Nested Folders and Bitwarden 2026.11 Compatibility Fixes
 
 ### Added

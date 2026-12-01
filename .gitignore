@@ -5,7 +5,6 @@ node_modules/
 .wrangler/
 .dev.vars
 wrangler.my.toml
-RELEASE_NOTES.md
 tests/selfcheck.ts
 problem.md
 
@@ -65,6 +64,7 @@ bitwarden-upstream/
 
 # Local-only working documents
 PROJECT_CHANGES.md
+CHANGELOG.md
 
 # Upstream-only documents not published in this fork
 CONTRIBUTING.md
