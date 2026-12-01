@@ -31,6 +31,8 @@ Release note writing rules:
 
 1. **Certificate startup checks.** The server logs the scheme and certificate path at startup, refuses to start when only one of the certificate/key paths is set, and warns when the private key is readable by group or others on Linux. The Docker and Compose health checks try HTTPS first and fall back to HTTP. Commit: [8368f1c](https://github.com/lj5645/FlexVault/commit/8368f1c).
 
+1. **Published images.** Run [46700822110](https://github.com/lj5645/FlexVault/actions/runs/46700822110) published `1.8.2.4` and `latest` to Aliyun ACR and GHCR with the same digest `sha256:1de10426acc0855543124e0a647b62314aeaedf7856c58b9511626f1f48d2127`. The compressed image is 94.7 MB for amd64 and 92.8 MB for arm64. Commit: [26d7fa9](https://github.com/lj5645/FlexVault/commit/26d7fa9).
+
 ### Fixed
 
 1. **TLS configuration coverage.** Added tests for the paired-path requirement and environment loading; the self-hosted suite now runs 31 tests. Commit: [8368f1c](https://github.com/lj5645/FlexVault/commit/8368f1c).
@@ -44,6 +46,8 @@ Release note writing rules:
 ### 改进
 
 1. **证书启动检查。** 启动日志会显示协议和证书路径；证书与私钥未成对配置时拒绝启动；Linux 上私钥可被同组或其他用户读取时会告警。Docker 和 Compose 健康检查会先尝试 HTTPS，再回退 HTTP。提交：[8368f1c](https://github.com/lj5645/FlexVault/commit/8368f1c)。
+
+1. **镜像发布。** 运行 [46700822110](https://github.com/lj5645/FlexVault/actions/runs/46700822110) 向阿里云 ACR 和 GHCR 发布了 `1.8.2.4` 与 `latest`，digest 均为 `sha256:1de10426acc0855543124e0a647b62314aeaedf7856c58b9511626f1f48d2127`。压缩后镜像 amd64 为 94.7 MB、arm64 为 92.8 MB。提交：[26d7fa9](https://github.com/lj5645/FlexVault/commit/26d7fa9)。
 
 ### 修复
 
