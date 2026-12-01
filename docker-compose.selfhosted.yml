@@ -23,6 +23,12 @@ services:
     volumes:
       # Keep the historical volume name so existing deployments do not lose data.
       - nodewarden-data:/app/data
+    # The server never needs elevated privileges: drop all capabilities and
+    # block setuid/setgid binaries from gaining them back.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/version"]

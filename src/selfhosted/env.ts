@@ -110,10 +110,25 @@ function parsePositiveIntEnv(value: string | undefined, fallback: number): numbe
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
+// Values that ship in documentation or examples. They are public, so starting
+// with one of them would give every deployment the same signing key.
+const PLACEHOLDER_JWT_SECRETS = new Set([
+  'your-secure-jwt-secret-at-least-32-characters-long',
+  'your-secure-jwt-secret',
+  'changeme',
+  'change-me',
+  'replace-me-with-a-random-secret',
+]);
+
 export function loadConfigFromEnv(): AppConfig {
   const jwtSecret = process.env.JWT_SECRET;
   if (!jwtSecret || jwtSecret.length < 32) {
     throw new Error('JWT_SECRET environment variable must be at least 32 characters');
+  }
+  if (PLACEHOLDER_JWT_SECRETS.has(jwtSecret.trim().toLowerCase())) {
+    throw new Error(
+      'JWT_SECRET is still set to the documented placeholder. Generate a unique value, e.g. `openssl rand -hex 32`.'
+    );
   }
 
   return {
@@ -239,6 +254,29 @@ export function addSearchIndexHeaders(request: Request, response: Response): Res
   const headers = new Headers(response.headers);
   headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
 
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+/**
+ * Add Strict-Transport-Security when the request arrived over HTTPS. Browsers
+ * ignore the header on plain HTTP, but only sending it on TLS keeps the
+ * self-hosted server from advertising HTTPS policy on an HTTP-only deployment.
+ */
+export function addTransportSecurityHeader(request: Request, response: Response): Response {
+  let protocol: string;
+  try {
+    protocol = new URL(request.url).protocol;
+  } catch {
+    return response;
+  }
+  if (protocol !== 'https:') return response;
+
+  const headers = new Headers(response.headers);
+  headers.set('Strict-Transport-Security', 'max-age=31536000');
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,

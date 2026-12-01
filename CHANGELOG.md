@@ -12,6 +12,16 @@
 - `package.json`、`package-lock.json`、`shared/app-version.ts`（页面底部显示与备份清单）与 Docker 镜像标签保持一致
 - 此前使用的 `1.8.0.2`、`1.8.1`、`1.8.2`、`1.8.3`、`1.8.4`、`1.8.5` 为旧编号方式，不再沿用
 
+### 安全加固（2026-12-01, 版本 `1.8.2.2`）
+
+- 自托管全链路复核（同步上游 v1.8.2 后）：注册 → 登录 → `/api/sync` → 新建文件夹 → user key id 回填全部通过；`UserDecryption.UserKeyId` 正确下发；未授权访问 401、连续 10 次失败登录后 429、无 Origin 注册 403、静态资源穿越 403、CSP / X-Frame-Options / nosniff / X-Robots-Tag 均生效
+- 拒绝文档占位 `JWT_SECRET`：示例值 `your-secure-jwt-secret-at-least-32-characters-long` 长度达标、能通过原有校验，原样复制部署会让所有实例共用公开密钥；现在启动直接报错并提示 `openssl rand -hex 32`
+- 新增 `Strict-Transport-Security: max-age=31536000`，仅在请求为 HTTPS（含可信反代的 `X-Forwarded-Proto`）时返回，纯 HTTP 部署不受影响
+- `TRUST_PROXY=1` 时启动打印警告，提醒反向代理必须覆盖 `X-Forwarded-*`，否则客户端可伪造 IP 与 Origin
+- 自托管内存缓存增加上限（256 条 + 过期清理），修复 `/api/sync` 缓存随每次修订无限增长导致的常驻内存泄漏
+- `docker-compose.selfhosted.yml` 增加 `no-new-privileges` 与 `cap_drop: ALL`
+- 新增 2 个测试（HSTS 仅 HTTPS 下发、占位密钥被拒），自托管测试 27 例通过；`tsc`、前端构建、其余测试组均通过
+
 ### 发布（2026-12-01, 镜像 `1.8.2.1`）
 
 - 按新版本号约定重新构建：`package.json`、`package-lock.json`、`shared/app-version.ts` 统一为 `1.8.2.1`

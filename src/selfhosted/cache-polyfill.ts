@@ -1,6 +1,26 @@
 type CacheEntry = { response: Response; expiry: number };
 type CacheMap = Map<string, CacheEntry>;
 
+// The sync handler caches one full response per user + revision, and old
+// revisions are never looked up again. Without an upper bound a long-running
+// self-hosted server would retain every vault snapshot it ever served.
+const MAX_CACHE_ENTRIES = 256;
+
+function pruneCache(cache: CacheMap): void {
+  const now = Date.now();
+  for (const [key, entry] of cache) {
+    if (now > entry.expiry) cache.delete(key);
+  }
+  if (cache.size <= MAX_CACHE_ENTRIES) return;
+
+  // Maps preserve insertion order, so dropping from the front evicts the
+  // oldest entries first.
+  for (const key of cache.keys()) {
+    if (cache.size <= MAX_CACHE_ENTRIES) break;
+    cache.delete(key);
+  }
+}
+
 function createCacheInterface(cache: CacheMap): Cache {
   return {
     match: async (request: RequestInfo | URL) => {
@@ -18,6 +38,7 @@ function createCacheInterface(cache: CacheMap): Cache {
       const cacheControl = response.headers.get('Cache-Control') || '';
       const maxAgeMatch = cacheControl.match(/max-age=(\d+)/);
       const maxAge = maxAgeMatch ? parseInt(maxAgeMatch[1], 10) : 3600;
+      pruneCache(cache);
       cache.set(key, {
         response: response.clone(),
         expiry: Date.now() + maxAge * 1000,

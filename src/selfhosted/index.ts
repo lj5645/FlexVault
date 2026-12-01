@@ -17,6 +17,7 @@ import {
   setupNotificationsHub,
   createAssetsHandler,
   addSearchIndexHeaders,
+  addTransportSecurityHeader,
   DEFAULT_CONFIG,
   SelfHostedEnv,
 } from './env';
@@ -132,6 +133,13 @@ export async function startServer(): Promise<void> {
   const config = loadConfigFromEnv();
   const env = createEnv(config);
 
+  if (config.trustProxy) {
+    console.warn(
+      '[self-hosted] TRUST_PROXY=1: X-Forwarded-Proto / X-Forwarded-Host / X-Real-IP / X-Forwarded-For are trusted. ' +
+        'Your reverse proxy must overwrite these headers on every request, otherwise clients can spoof their IP and origin.'
+    );
+  }
+
   if (config.frontendPath) {
     (env as any).ASSETS = createAssetsHandler(config.frontendPath);
   }
@@ -146,7 +154,7 @@ export async function startServer(): Promise<void> {
       const webResponse = rejection
         ? applyCors(request, rejection, env as any)
         : await handleHttpRequest(request, env);
-      await webResponseToNodeResponse(webResponse, res);
+      await webResponseToNodeResponse(addTransportSecurityHeader(request, webResponse), res);
     } catch (error) {
       console.error('Request error:', error);
       if (!res.headersSent) {

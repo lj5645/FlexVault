@@ -4,7 +4,13 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { addSearchIndexHeaders, createAssetsHandler, resolveAssetFilePath } from '../src/selfhosted/env';
+import {
+  addSearchIndexHeaders,
+  addTransportSecurityHeader,
+  createAssetsHandler,
+  loadConfigFromEnv,
+  resolveAssetFilePath,
+} from '../src/selfhosted/env';
 
 async function createDist(t: TestContext): Promise<string> {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'nodewarden-assets-'));
@@ -122,4 +128,27 @@ test('HTML and robots.txt responses carry the noindex header, others do not', as
   const js = addSearchIndexHeaders(new Request('http://localhost/assets/app.js'), script);
   assert.equal(js.headers.get('x-robots-tag'), null);
   assert.equal(js.status, script.status);
+});
+
+test('Strict-Transport-Security is only added to HTTPS responses', () => {
+  const response = new Response('ok', { status: 200, headers: { 'Content-Type': 'text/plain' } });
+
+  const overHttps = addTransportSecurityHeader(new Request('https://vault.example.test/api/config'), response);
+  assert.equal(overHttps.headers.get('strict-transport-security'), 'max-age=31536000');
+
+  // Plain HTTP must not advertise HSTS, and the body/status must survive.
+  const overHttp = addTransportSecurityHeader(new Request('http://vault.example.test/api/config'), response);
+  assert.equal(overHttp.headers.get('strict-transport-security'), null);
+  assert.equal(overHttp.status, 200);
+});
+
+test('the documented placeholder JWT secret is rejected at startup', () => {
+  const previous = process.env.JWT_SECRET;
+  try {
+    process.env.JWT_SECRET = 'your-secure-jwt-secret-at-least-32-characters-long';
+    assert.throws(() => loadConfigFromEnv(), /placeholder/);
+  } finally {
+    if (previous === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = previous;
+  }
 });
