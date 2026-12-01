@@ -4,6 +4,19 @@
 
 本仓库在 [NodeWarden](https://github.com/shuaiplus/nodewarden) 基础上新增了 Node.js 自托管部署能力，并保持与 Cloudflare Workers 部署模式完全兼容。
 
+### 同步上游（2026-12-01, 合并 `954bd05`）
+
+- 合并上游 5 个提交（对应 NodeWarden v1.8.2「Nested Folders and Bitwarden 2026.11 Compatibility Fixes」）：
+  - `d8f9ee1` 兼容 Bitwarden Browser 2026.11 的整秒 revision：客户端把 revision 向下取整到秒时仍可保存编辑，精确时间戳请求保留原有冲突检测（`webapp/src/lib/api/vault.ts`、`useVaultSendActions.ts`）
+  - `a09b8c5` 附件删除响应统一为单一形状（移除重复的 PascalCase 字段，`src/handlers/attachments.ts`）
+  - `b362a5d` 全量更新 cipher 时清空被省略的 folder（`src/handlers/ciphers.ts`）
+  - `954bd05` Web Vault 保留含「加密空字段」的条目：重构 `decrypt-cipher.ts`，把解密/字段合并逻辑从 `vault-decrypt.ts` 收拢，避免未命名自定义字段与加密空值被误删
+  - `a95df3a` 版本号升至 `1.8.2`（`package.json`、`shared/app-version.ts`），并更新 RELEASE_NOTES.md
+- 冲突处理：本次无冲突，`package.json` 自动合并上游版本号，本地 `undici: 8.12.3`、`uuid: 11.1.1` override 与全部自托管依赖（`@libsql/client`、`dotenv`、`node-cron`、`ws` 等）保持不变
+- 自托管代码零改动：`src/selfhosted/`、`src/selfhosted/*` 与 README 均未涉及本次上游变更
+- 验证通过：`npm ci`（npm 10.9.8，0 vulnerabilities）、`tsc -p tsconfig.selfhosted.json --noEmit`、前端构建（1.27s）、自托管测试 25 例、vault-compatibility 20 / config 1 / web-crypto 4 / notifications 5 / webauthn 3 全部通过、冒烟测试 `/`、`/api/config`、`/api/version`、`/vault`、`/robots.txt` 均 200
+- 说明：`/api/version` 返回 `2026.6.0`（Bitwarden Server 兼容版本），与 `package.json` 的 `1.8.2` 是不同含义的版本号
+
 ### 发布（2026-11-18, 镜像 `1.8.4`）
 
 - `docker.yml` 支持选择推送目标（`target`: `aliyun` / `ghcr`，默认 `aliyun`），GitHub Container Registry 使用内置 `GITHUB_TOKEN`（`packages: write`）
