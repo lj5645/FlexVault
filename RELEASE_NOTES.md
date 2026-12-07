@@ -33,6 +33,8 @@ Release note writing rules:
 
 1. **Self-hosted runtime aligned with ws 8.23.0.** The Docker runtime manifest and lockfile now pin `ws` 8.23.0, so the self-hosted WebSocket hub uses the same security-fixed release as the upstream dependency update. Commit: [46b75ae](https://github.com/lj5645/FlexVault/commit/46b75ae).
 
+1. **Published images.** Run [47840324647](https://github.com/lj5645/FlexVault/actions/runs/47840324647) published `1.8.2.7` and `latest` to Aliyun ACR and GHCR with the same digest `sha256:0a2944c61068f10084ecf65fa69181dc961e9a79c7e2ded128f0817282d4d67f`. The compressed image is 99.4 MB for amd64 and 97.4 MB for arm64. Commit: [46b75ae](https://github.com/lj5645/FlexVault/commit/46b75ae).
+
 ### Fixed
 
 1. **Trusted devices are revoked when 2FA is reset.** Recovery-code login and `account.totp.recover` now delete remembered-device tokens together with TOTP/YubiKey/passkey enrollment and refresh tokens. Previously a previously issued 30-day remember-me token could still satisfy the 2FA step after a reset. Commit: [f82e561](https://github.com/lj5645/FlexVault/commit/f82e561).
@@ -48,6 +50,8 @@ Release note writing rules:
 1. **Bitwarden 密码库与通行密钥兼容性。** 上游修复了整秒 revision 处理、通行密钥元数据规范化、sync 别名统一、附件 revision 保留，以及批量删除/恢复的归属校验，并新增 24 例兼容性测试覆盖这些路径。提交：[c01c13f](https://github.com/lj5645/FlexVault/commit/c01c13f)。
 
 1. **自托管运行时同步 ws 8.23.0。** Docker 运行时清单与锁文件均固定 `ws` 8.23.0，自托管 WebSocket 通知服务与上游依赖安全更新保持一致。提交：[46b75ae](https://github.com/lj5645/FlexVault/commit/46b75ae)。
+
+1. **镜像发布。** 运行 [47840324647](https://github.com/lj5645/FlexVault/actions/runs/47840324647) 向阿里云 ACR 和 GHCR 发布了 `1.8.2.7` 与 `latest`，digest 均为 `sha256:0a2944c61068f10084ecf65fa69181dc961e9a79c7e2ded128f0817282d4d67f`。压缩后镜像 amd64 为 99.4 MB、arm64 为 97.4 MB。提交：[46b75ae](https://github.com/lj5645/FlexVault/commit/46b75ae)。
 
 ### 修复
 
