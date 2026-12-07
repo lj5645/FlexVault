@@ -21,6 +21,38 @@ Release note writing rules:
 7. The English and Chinese versions should match in content and ordering, not be two different summaries.
 -->
 
+# v1.8.2.7 - Upstream Sync: 2FA Token Revocation and ws 8.23.0
+
+### Added
+
+1. **Japanese translation.** The Web Vault now ships a Japanese (`ja`) locale, matching the upstream language set. Commit: [3cd8f10](https://github.com/lj5645/FlexVault/commit/3cd8f10).
+
+### Improved
+
+1. **Bitwarden vault and passkey compatibility.** Upstream fixed whole-second revision handling, passkey metadata normalization, sync alias canonicalization, attachment revision preservation, and bulk delete/restore ownership behavior. A new 24-case compatibility suite covers these paths. Commit: [c01c13f](https://github.com/lj5645/FlexVault/commit/c01c13f).
+
+1. **Self-hosted runtime aligned with ws 8.23.0.** The Docker runtime manifest and lockfile now pin `ws` 8.23.0, so the self-hosted WebSocket hub uses the same security-fixed release as the upstream dependency update. Commit: [46b75ae](https://github.com/lj5645/FlexVault/commit/46b75ae).
+
+### Fixed
+
+1. **Trusted devices are revoked when 2FA is reset.** Recovery-code login and `account.totp.recover` now delete remembered-device tokens together with TOTP/YubiKey/passkey enrollment and refresh tokens. Previously a previously issued 30-day remember-me token could still satisfy the 2FA step after a reset. Commit: [f82e561](https://github.com/lj5645/FlexVault/commit/f82e561).
+
+---
+
+### 新增
+
+1. **日语界面。** Web Vault 新增日语（`ja`）语言，与上游支持的语言保持一致。提交：[3cd8f10](https://github.com/lj5645/FlexVault/commit/3cd8f10)。
+
+### 改进
+
+1. **Bitwarden 密码库与通行密钥兼容性。** 上游修复了整秒 revision 处理、通行密钥元数据规范化、sync 别名统一、附件 revision 保留，以及批量删除/恢复的归属校验，并新增 24 例兼容性测试覆盖这些路径。提交：[c01c13f](https://github.com/lj5645/FlexVault/commit/c01c13f)。
+
+1. **自托管运行时同步 ws 8.23.0。** Docker 运行时清单与锁文件均固定 `ws` 8.23.0，自托管 WebSocket 通知服务与上游依赖安全更新保持一致。提交：[46b75ae](https://github.com/lj5645/FlexVault/commit/46b75ae)。
+
+### 修复
+
+1. **重置 2FA 时撤销受信任设备。** 恢复码登录与 `account.totp.recover` 现在会连同 TOTP/YubiKey/通行密钥注册和刷新令牌一起删除记住的设备令牌。此前已签发的 30 天“记住此设备”令牌在重置后仍可单独通过 2FA 校验。提交：[f82e561](https://github.com/lj5645/FlexVault/commit/f82e561)。
+
 # v1.8.2.6 - Readable TLS Startup Errors
 
 ### Improved
