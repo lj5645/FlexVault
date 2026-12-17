@@ -21,6 +21,34 @@ Release note writing rules:
 7. The English and Chinese versions should match in content and ordering, not be two different summaries.
 -->
 
+# v1.8.2.8 - Upstream Sync: Arabic Locale, RTL Layout, and css-what Pin
+
+### Added
+
+1. **Arabic translation.** The Web Vault now ships an Arabic (`ar`) locale, matching the upstream language set. Commit: [900abf6](https://github.com/lj5645/FlexVault/commit/900abf6).
+
+### Improved
+
+1. **Build dependency security: css-what pinned to 8.1.0.** The upstream override now pins `css-what` 8.1.0 for `css-select` to address an OSV advisory in the build toolchain. `css-select` is only used while building the frontend and is not part of the self-hosted runtime image. Commit: [7b53f6d](https://github.com/lj5645/FlexVault/commit/7b53f6d).
+
+### Fixed
+
+1. **Right-to-left layout.** The Web Vault stylesheets now use logical CSS properties (inline-start/inline-end instead of left/right), so the interface mirrors correctly for right-to-left languages such as Arabic. Commit: [4263c15](https://github.com/lj5645/FlexVault/commit/4263c15).
+
+---
+
+### 新增
+
+1. **阿拉伯语界面。** Web Vault 新增阿拉伯语（`ar`）语言，与上游支持的语言保持一致。提交：[900abf6](https://github.com/lj5645/FlexVault/commit/900abf6)。
+
+### 改进
+
+1. **构建依赖安全：css-what 固定为 8.1.0。** 上游通过 override 为 `css-select` 固定 `css-what` 8.1.0，修复构建工具链中的 OSV 安全公告。`css-select` 仅用于前端构建，不进入自托管运行时镜像。提交：[7b53f6d](https://github.com/lj5645/FlexVault/commit/7b53f6d)。
+
+### 修复
+
+1. **从右到左布局。** Web Vault 样式表改用逻辑 CSS 属性（inline-start/inline-end 替代 left/right），阿拉伯语等从右到左语言下界面可以正确镜像显示。提交：[4263c15](https://github.com/lj5645/FlexVault/commit/4263c15)。
+
 # v1.8.2.7 - Upstream Sync: 2FA Token Revocation and ws 8.23.0
 
 ### Added
